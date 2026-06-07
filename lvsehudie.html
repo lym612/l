@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>绿色背景蝴蝶捕捉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #4caf50, #2e7d32);
+            color: #1b5e20;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #1b5e20;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 2px;
+        }
+
+        .instructions {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+            color: #2e7d32;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: rgba(46, 125, 50, 0.8);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 15px;
+            min-width: 150px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .score-container {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .timer-container {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .controls {
+            margin: 20px 0;
+        }
+
+        button {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            background: #388e3c;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 60vh;
+            min-height: 400px;
+            background: rgba(46, 125, 50, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.2), 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(46, 125, 50, 0.5);
+        }
+
+        .butterfly {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: rgba(0, 0, 0, 0.5);
+            font-weight: bold;
+        }
+
+        .butterfly:hover {
+            transform: scale(1.05);
+        }
+
+        .yellow {
+            /* 与黄色背景版本完全相同的蝴蝶样式 */
+            background: radial-gradient(circle at 30% 30%, #ffd700, #cc9900);
+            border: 2px solid #b38600;
+        }
+
+        .results {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 20px;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.5s ease;
+            color: #333;
+        }
+
+        .results h2 {
+            margin-bottom: 20px;
+            color: #2e7d32;
+        }
+
+        .results p {
+            font-size: 1.4rem;
+            margin: 10px 0;
+        }
+
+        .highlight {
+            color: #2e7d32;
+            font-weight: bold;
+            font-size: 1.6rem;
+        }
+
+        .difficulty-note {
+            font-size: 1rem;
+            margin-top: 15px;
+            color: #2e7d32;
+            font-style: italic;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: absolute;
+            opacity: 0.2;
+            font-size: 20px;
+            user-select: none;
+            z-index: -1;
+            color: #1b5e20;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .instructions {
+                font-size: 1rem;
+            }
+            
+            .game-area {
+                height: 50vh;
+            }
+            
+            .info-box {
+                padding: 10px 15px;
+                min-width: 120px;
+            }
+            
+            .score-container, .timer-container {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-area {
+                height: 40vh;
+                min-height: 300px;
+            }
+            
+            button {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>绿色背景蝴蝶捕捉</h1>
+            <p class="instructions">在10秒内尽可能多地捕捉黄色蝴蝶！它们在绿色背景下非常显眼！</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <div>剩余时间</div>
+                <div class="timer-container" id="timer">10秒</div>
+            </div>
+            <div class="info-box">
+                <div>得分</div>
+                <div class="score-container" id="score">0</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="start-btn">开始挑战</button>
+        </div>
+        
+        <div class="game-area" id="game-area">
+            <!-- 蝴蝶将通过JS动态生成 -->
+            <!-- 装饰元素 -->
+            <div class="decoration" style="top: 10%; left: 15%;">✦</div>
+            <div class="decoration" style="top: 25%; left: 85%;">✦</div>
+            <div class="decoration" style="top: 65%; left: 10%;">✦</div>
+            <div class="decoration" style="top: 80%; left: 80%;">✦</div>
+            <div class="decoration" style="top: 40%; left: 5%;">✦</div>
+            <div class="decoration" style="top: 50%; left: 90%;">✦</div>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>挑战结束！</h2>
+            <p>你捕捉了 <span class="highlight" id="final-score">0</span> 只黄色蝴蝶</p>
+            <p class="difficulty-note">黄色蝴蝶在绿色背景下非常明显，你的表现很棒！</p>
+            <p style="margin-top: 20px;">
+                <button id="play-again">再试一次</button>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const gameArea = document.getElementById('game-area');
+            const startBtn = document.getElementById('start-btn');
+            const playAgainBtn = document.getElementById('play-again');
+            const timerDisplay = document.getElementById('timer');
+            const scoreDisplay = document.getElementById('score');
+            const resultsDiv = document.getElementById('results');
+            const finalScoreDisplay = document.getElementById('final-score');
+            
+            let score = 0;
+            let timer;
+            let timeLeft = 10;
+            let gameActive = false;
+            let butterflies = [];
+            
+            // 初始化游戏
+            function initGame() {
+                score = 0;
+                timeLeft = 10;
+                scoreDisplay.textContent = score;
+                timerDisplay.textContent = `${timeLeft}秒`;
+                
+                // 清除所有现有的蝴蝶
+                butterflies.forEach(butterfly => {
+                    if (butterfly.parentNode) {
+                        butterfly.parentNode.removeChild(butterfly);
+                    }
+                });
+                butterflies = [];
+                
+                resultsDiv.style.display = 'none';
+            }
+            
+            // 创建蝴蝶
+            function createButterfly() {
+                if (!gameActive) return;
+                
+                const butterfly = document.createElement('div');
+                butterfly.classList.add('butterfly');
+                butterfly.classList.add('yellow');
+                
+                // 蝴蝶大小（25-40px）
+                const size = Math.floor(Math.random() * 16) + 25;
+                butterfly.style.width = `${size}px`;
+                butterfly.style.height = `${size}px`;
+                
+                // 随机位置
+                const maxX = gameArea.offsetWidth - size;
+                const maxY = gameArea.offsetHeight - size;
+                const x = Math.floor(Math.random() * maxX);
+                const y = Math.floor(Math.random() * maxY);
+                
+                butterfly.style.left = `${x}px`;
+                butterfly.style.top = `${y}px`;
+                
+                // 设置蝴蝶透明度（0.7-0.9）
+                const opacity = 0.7 + Math.random() * 0.2;
+                butterfly.style.opacity = opacity;
+                
+                // 添加点击事件
+                butterfly.addEventListener('click', function() {
+                    if (!gameActive) return;
+                    
+                    // 点击效果
+                    this.style.transform = 'scale(1.2)';
+                    this.style.opacity = '0';
+                    
+                    // 更新分数
+                    score++;
+                    scoreDisplay.textContent = score;
+                    scoreDisplay.classList.add('pulse');
+                    setTimeout(() => scoreDisplay.classList.remove('pulse'), 500);
+                    
+                    // 移除蝴蝶
+                    setTimeout(() => {
+                        if (this.parentNode) {
+                            this.parentNode.removeChild(this);
+                        }
+                    }, 200);
+                });
+                
+                gameArea.appendChild(butterfly);
+                butterflies.push(butterfly);
+                
+                // 设置蝴蝶消失的定时器（800-1500ms）
+                const disappearTime = 800 + Math.random() * 700;
+                
+                setTimeout(() => {
+                    if (butterfly.parentNode) {
+                        butterfly.style.opacity = '0';
+                        butterfly.style.transition = 'opacity 0.5s ease';
+                        setTimeout(() => {
+                            if (butterfly.parentNode) {
+                                butterfly.parentNode.removeChild(butterfly);
+                            }
+                        }, 500);
+                    }
+                }, disappearTime);
+            }
+            
+            // 开始游戏
+            function startGame() {
+                initGame();
+                gameActive = true;
+                startBtn.disabled = true;
+                
+                // 生成蝴蝶（每0.6秒生成一个）
+                const butterflyInterval = setInterval(createButterfly, 600);
+                
+                // 倒计时
+                timer = setInterval(() => {
+                    timeLeft--;
+                    timerDisplay.textContent = `${timeLeft}秒`;
+                    
+                    if (timeLeft <= 0) {
+                        endGame();
+                        clearInterval(butterflyInterval);
+                    }
+                }, 1000);
+            }
+            
+            // 结束游戏
+            function endGame() {
+                gameActive = false;
+                clearInterval(timer);
+                startBtn.disabled = false;
+                
+                // 显示结果
+                finalScoreDisplay.textContent = score;
+                resultsDiv.style.display = 'block';
+                
+                // 清除所有蝴蝶
+                butterflies.forEach(butterfly => {
+                    if (butterfly.parentNode) {
+                        butterfly.parentNode.removeChild(butterfly);
+                    }
+                });
+                butterflies = [];
+            }
+            
+            // 事件监听
+            startBtn.addEventListener('click', startGame);
+            playAgainBtn.addEventListener('click', startGame);
+        });
+    </script>
+</body>
+</html>
